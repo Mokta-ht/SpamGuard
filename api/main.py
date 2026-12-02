@@ -1,6 +1,6 @@
 import json
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 
 import joblib
 from fastapi import FastAPI, Request
@@ -8,9 +8,18 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, StringConstraints
 
-DOSSIER_MODELE = Path(__file__).resolve().parent.parent / "ml" / "modele"
-modele = joblib.load(DOSSIER_MODELE / "spam_model.joblib")
-metriques = json.loads((DOSSIER_MODELE / "metrics.json").read_text(encoding="utf-8"))
+ROOT_DIR = Path(__file__).resolve().parents[1]
+DOSSIER_MODELE = ROOT_DIR / "ml" / "modele"
+MODELE_PATH = DOSSIER_MODELE / "spam_model.joblib"
+METRIQUES_PATH = DOSSIER_MODELE / "metrics.json"
+
+if not MODELE_PATH.is_file():
+    raise RuntimeError(f"Modèle introuvable : {MODELE_PATH}")
+if not METRIQUES_PATH.is_file():
+    raise RuntimeError(f"Métriques introuvables : {METRIQUES_PATH}")
+
+modele = joblib.load(MODELE_PATH)
+metriques = json.loads(METRIQUES_PATH.read_text(encoding="utf-8"))
 INDEX_SPAM = list(modele.classes_).index("spam")
 
 app = FastAPI(
@@ -45,22 +54,21 @@ async def erreur_validation(request: Request, exc: RequestValidationError):
 
 
 @app.get("/api/sante")
-def sante():
+def sante() -> dict[str, str]:
     return {"statut": "ok"}
 
 
 @app.get("/api/modele")
-def infos_modele():
+def infos_modele() -> dict[str, Any]:
     return metriques
 
 
 @app.post("/api/analyser", response_model=ReponseAnalyse)
-def analyser(requete: RequeteAnalyse):
+def analyser(requete: RequeteAnalyse) -> ReponseAnalyse:
     p_spam = float(modele.predict_proba([requete.texte])[0][INDEX_SPAM])
-    est_spam = p_spam >= 0.5
+    est_spam = bool(modele.predict([requete.texte])[0] == "spam")
     return ReponseAnalyse(
         spam=est_spam,
         label="spam" if est_spam else "ham",
         probabilite_spam=round(p_spam, 4),
     )
-
