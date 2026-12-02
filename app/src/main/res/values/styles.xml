@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.SpamGuard" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">#2457C5</item>
+        <item name="colorPrimaryVariant">#183D91</item>
+        <item name="colorSecondary">#13A89E</item>
+    </style>
+</resources>
