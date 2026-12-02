@@ -1,0 +1,16 @@
+# Python 
+.venv/ 
+__pycache__/ 
+*.pyc 
+.ipynb_checkpoints/ 
+local.properties
+.gradle/
+build/
+app/build/
+ 
+ 
+ 
+# IDE et système 
+.idea/ 
+.vscode/ 
+.DS_Store
