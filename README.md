@@ -1,5 +1,10 @@
 # SpamGuard
 
+## Équipe
+
+- **Moktar haman tchiouto** — ITT3-IR
+- **Doukna israel salem** — ITT3-RC
+
 SpamGuard est une application de détection de SMS frauduleux basée sur TF-IDF et scikit-learn. Elle comprend un modèle de machine learning, une API FastAPI et une application Android Java.
 
 ## Installation Python
